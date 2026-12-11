@@ -3,346 +3,435 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ULTIMATE SUPERNOVA v4.3 | Pro Edition</title>
-    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <title>ULTIMATE SUPERNOVA v4.4 - Full Suite (Voice, Video, Chat, File Transfer)</title>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <style>
         :root {
-            --primary: #00f2fe;
-            --secondary: #4facfe;
-            --accent: #f093fb;
-            --bg: #0f172a;
-            --glass: rgba(255, 255, 255, 0.1);
+            --primary: #38bdf8;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --bg: #06080f;
+            --card-bg: rgba(15, 23, 42, 0.85);
+            --text: #e2e8f0;
         }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
 
         body {
-            margin: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            color: white;
-            height: 100vh;
+            background: var(--bg);
+            background-image: radial-gradient(circle at center, #1e293b 0%, #06080f 100%);
+            color: var(--text);
+            min-height: 100vh;
             display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        header {
+            align-items: center;
+            justify-content: center;
             padding: 15px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 28px;
+            padding: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        h1 {
+            font-size: 24px;
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+            margin-bottom: 4px;
             text-align: center;
-            font-size: 1.5rem;
+        }
+        .subtitle { font-size: 12px; color: #94a3b8; margin-bottom: 20px; text-align: center; }
+
+        .card {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        h3 { font-size: 14px; color: #f1f5f9; margin-bottom: 10px; }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            background: #090d16;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 10px;
+            outline: none;
+            font-size: 14px;
+        }
+        input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(56, 189, 248, 0.2); }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
             font-weight: bold;
-            background: rgba(0,0,0,0.3);
-            border-bottom: 1px solid var(--primary);
-            text-shadow: 0 0 10px var(--primary);
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 14px;
         }
+        button:active { transform: scale(0.97); }
+        .btn-host { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: white; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3); }
+        .btn-guest { background: linear-gradient(135deg, #ec4899, #8b5cf6); color: white; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3); }
 
-        .main-container {
-            display: grid;
-            grid-template-columns: 1fr 350px;
-            gap: 20px;
-            padding: 20px;
-            flex: 1;
-            height: calc(100vh - 160px);
-        }
-
-        .video-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-
-        .video-wrapper {
+        /* Video Section */
+        .video-box {
             position: relative;
-            border-radius: 15px;
-            overflow: hidden;
+            width: 100%;
+            height: 220px;
             background: #000;
-            border: 2px solid var(--glass);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            margin-bottom: 12px;
         }
-
         video { width: 100%; height: 100%; object-fit: cover; }
-
-        .label {
+        .local-video {
             position: absolute;
             bottom: 10px;
             right: 10px;
-            background: rgba(0,0,0,0.6);
-            padding: 5px 12px;
+            width: 75px;
+            height: 100px;
+            background: #111;
+            border: 2px solid var(--primary);
             border-radius: 10px;
-            font-size: 0.8rem;
+            object-fit: cover;
         }
 
-        .sidebar {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .chat-box {
-            flex: 1;
-            padding: 15px;
-            overflow-y: auto;
-            font-size: 0.9rem;
-            background: rgba(0,0,0,0.2);
-            border-radius: 15px;
-        }
-
-        .message {
-            margin-bottom: 10px;
-            padding: 8px 12px;
-            border-radius: 12px;
-            max-width: 85%;
-            word-wrap: break-word;
-        }
-
-        .msg-received { background: var(--glass); align-self: flex-start; }
-        .msg-sent { background: var(--secondary); align-self: flex-end; margin-left: auto; }
-
-        .input-area {
-            padding: 15px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        input[type="text"], input[type="file"] {
-            background: rgba(0,0,0,0.3);
-            border: 1px solid var(--glass);
-            padding: 10px;
-            border-radius: 10px;
+        /* Walkie-Talkie PTT Button */
+        .btn-ptt {
+            background: linear-gradient(135deg, #22c55e, #15803d);
             color: white;
-            outline: none;
-        }
-
-        .btn {
-            padding: 10px 15px;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: 0.3s;
-        }
-
-        .btn-primary { background: var(--primary); color: #000; }
-        .btn-primary:hover { box-shadow: 0 0 15px var(--primary); }
-
-        .controls {
-            padding: 10px 20px;
+            padding: 15px;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto;
             display: flex;
-            gap: 15px;
+            align-items: center;
             justify-content: center;
-            background: rgba(0,0,0,0.2);
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+            cursor: pointer;
+            user-select: none;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .btn-ptt.speaking {
+            background: linear-gradient(135deg, #ef4444, #991b1b);
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.7);
         }
 
-        .btn-host { background: var(--accent); color: white; }
-        .btn-guest { background: var(--secondary); color: white; }
+        /* Chat & File Section */
+        .chat-box {
+            height: 120px;
+            background: rgba(9, 13, 22, 0.6);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 8px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            text-align: right;
+            font-size: 13px;
+        }
+        .chat-msg { margin-bottom: 6px; padding: 4px 8px; border-radius: 6px; background: rgba(56, 189, 248, 0.1); }
+        .chat-msg.remote { background: rgba(139, 92, 246, 0.15); }
 
-        .status-bar {
-            padding: 10px 20px;
-            background: rgba(0,0,0,0.4);
-            font-size: 0.8rem;
+        .file-transfer-area {
             display: flex;
-            justify-content: space-between;
+            gap: 8px;
+            align-items: center;
+        }
+        .file-input-label {
+            flex: 1;
+            background: #1e293b;
+            border: 1px dashed var(--primary);
+            padding: 8px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 12px;
+            cursor: pointer;
+            color: var(--primary);
         }
 
-        #my-id-display { color: var(--primary); font-weight: bold; }
-
-        @media (max-width: 900px) {
-            .main-container { grid-template-columns: 1fr; }
-            .video-grid { grid-template-columns: 1fr; height: 350px; }
+        #status-box {
+            margin-top: 12px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            font-size: 12px;
+            color: #cbd5e1;
+            text-align: center;
         }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
-<header>ULTIMATE SUPERNOVA v4.3</header>
+    <div class="container">
+        <h1>SUPERNOVA v4.4</h1>
+        <div class="subtitle">سیستم کامل P2P (صدا، تصویر، چت و فایل بدون گوگل)</div>
 
-<div class="controls">
-    <button class="btn btn-host" onclick="becomeHost()">🏠 ساخت اتاق (میزبان)</button>
-    <button class="btn btn-guest" onclick="joinAsGuest()">🤝 اتصال به اتاق (مهمان)</button>
-</div>
+        <!-- منوی نقش -->
+        <div id="role-selection">
+            <div class="card">
+                <h3>نقش میزبان (ساخت اتاق)</h3>
+                <input type="text" id="host-id-input" placeholder="شناسه دلخواه (مثلا: mh-pro)">
+                <button class="btn-host" onclick="startHost()">ایجاد میزبان</button>
+            </div>
 
-<div class="main-container">
-    <div class="video-grid">
-        <div class="video-wrapper">
-            <video id="local-video" autoplay playsinline muted></video>
-            <div class="label">شما (Local)</div>
-        </div>
-        <div class="video-wrapper">
-            <video id="remote-video" autoplay playsinline></video>
-            <div class="label">دوست (Remote)</div>
-        </div>
-    </div>
-
-    <div class="sidebar">
-        <div class="chat-box" id="chat-box">
-            <div class="message msg-received">خوش آمدید! ابتدا یکی از گزینه‌های میزبان یا مهمان را انتخاب کنید.</div>
-        </div>
-        <div class="input-area">
-            <input type="text" id="chat-input" placeholder="پیام خود را بنویسید...">
-            <input type="file" id="file-input" style="display:none">
-            <div style="display:flex; gap:5px;">
-                <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">📎 فایل</button>
-                <button class="btn btn-primary" id="send-chat-btn">ارسال</button>
+            <div class="card">
+                <h3>نقش مهمان (اتصال به اتاق)</h3>
+                <input type="text" id="guest-id-input" placeholder="شناسه میزبان را وارد کنید">
+                <button class="btn-guest" onclick="startGuest()">اتصال به میزبان</button>
             </div>
         </div>
+
+        <!-- رابط کاربری اصلی -->
+        <div id="media-interface" class="hidden">
+            <div id="connection-status" style="color: #22c55e; font-weight: bold; margin-bottom: 8px; font-size: 13px; text-align: center;">وضعیت: متصل ✅</div>
+            
+            <!-- ویدیو زنده -->
+            <div class="video-box">
+                <video id="remote-video" autoplay playsinline></video>
+                <video id="local-video" class="local-video" autoplay playsinline muted></video>
+            </div>
+
+            <!-- واکی تاکی صدا -->
+            <div class="card" style="text-align: center; padding: 12px;">
+                <div style="font-size: 12px; color: #94a3b8; margin-bottom: 8px;">واکی‌تاکی (فشار دهید و صحبت کنید):</div>
+                <div id="ptt-btn" class="btn-ptt" ontouchstart="startSpeaking()" ontouchend="stopSpeaking()" onmousedown="startSpeaking()" onmouseup="stopSpeaking()">
+                    میکروفون
+                </div>
+            </div>
+
+            <!-- بخش چت و ارسال فایل -->
+            <div class="card">
+                <h3>پیام‌رسان امن و انتقال فایل</h3>
+                <div id="chat-display" class="chat-box"></div>
+                <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+                    <input type="text" id="chat-input" placeholder="پیام خود را بنویسید..." style="margin:0; flex:1;">
+                    <button onclick="sendChatMessage()" style="width: auto; padding: 0 15px; background: var(--primary); color: #000;">ارسال</button>
+                </div>
+                <div class="file-transfer-area">
+                    <label class="file-input-label" for="file-input">انتخاب فایل جهت ارسال 📁</label>
+                    <input type="file" id="file-input" style="display: none;" onchange="sendFile(this)">
+                </div>
+                <div id="file-progress" style="font-size: 11px; color: var(--primary); margin-top: 5px; text-align: center;"></div>
+            </div>
+        </div>
+
+        <div id="status-box">آماده برای راه‌اندازی سیستم...</div>
     </div>
-</div>
 
-<div class="status-bar">
-    <div>ID من: <span id="my-id-display">تنظیم نشده</span></div>
-    <div id="connection-status">وضعیت: منتظر انتخاب نقش</div>
-</div>
+    <script>
+        let peer;
+        let localStream;
+        let currentCall;
+        let dataConnection;
 
-<script>
-    // STUN Servers (Cloudflare & Akamai ONLY - No Google)
-    const STUN_SERVERS = [
-        { urls: 'stun:stun.cloudflare.com:3478' },
-        { urls: 'stun:stun.akamai.com:3478' }
-    ];
+        // تنظیمات شبکه بدون گوگل (Akamai، Cloudflare و TURN)
+        const peerConfig = {
+            iceServers: [
+                { urls: 'stun:stun.cloudflare.com:3478' },
+                { urls: 'stun:stun.akamai.com:3478' },
+                { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject@gmail.com', credential: 'openrelayproject' },
+                { urls: 'turns:openrelay.metered.ca:443', username: 'openrelayproject@gmail.com', credential: 'openrelayproject' }
+            ]
+        };
 
-    let peer = null;
-    let conn; 
-    let localStream;
-    let currentCall;
-
-    const myIdDisplay = document.getElementById('my-id-display');
-    const chatBox = document.getElementById('chat-box');
-    const chatInput = document.getElementById('chat-input');
-    const sendBtn = document.getElementById('send-chat-btn');
-    const fileInput = document.getElementById('file-input');
-    const statusText = document.getElementById('connection-status');
-
-    async function initMedia() {
-        try {
-            localStream = await navigator.mediaDevices.getUserMedia({
-                video: { width: 640, height: 480, frameRate: 15 },
-                audio: { echoCancellation: true, noiseSuppression: true }
-            });
-            document.getElementById('local-video').srcObject = localStream;
-        } catch (err) {
-            console.error('Media Error:', err);
-            alert('خطا در دسترسی به دوربین/میکروفون!');
+        function updateStatus(msg) {
+            document.getElementById('status-box').innerText = msg;
         }
-    }
-    initMedia();
 
-    // --- 1. HOST LOGIC (میزبان) ---
-    function becomeHost() {
-        const customId = prompt("یک شناسه (ID) دلخواه برای اتاق خود وارد کنید:");
-        if (!customId) return;
-
-        if (peer) peer.destroy();
-
-        peer = new Peer(customId, { config: { 'iceServers': STUN_SERVERS } });
-
-        peer.on('open', (id) => {
-            myIdDisplay.innerText = id;
-            statusText.innerText = "وضعیت: میزبان (آماده دریافت ارتباط)";
-            appendMessage(`اتاق با شناسه "${id}" ساخته شد. به دوستت بگو این ID را وارد کند.`, 'received');
-        });
-
-        peer.on('error', (err) => {
-            alert("خطا: این ID قبلاً استفاده شده یا شبکه مشکل دارد. لطفاً یک ID دیگر امتحان کنید.");
-            console.error(err);
-        });
-
-        peer.on('connection', (connection) => {
-            conn = connection;
-            setupDataListeners();
-            statusText.innerText = "وضعیت: متصل به مهمان (چت فعال)";
-        });
-
-        peer.on('call', (call) => {
-            call.answer(localStream);
-            setupCall(call);
-            statusText.innerText = "وضعیت: در تماس تصویری با مهمان";
-        });
-    }
-
-    // --- 2. GUEST LOGIC (مهمان) ---
-    function joinAsGuest() {
-        const hostId = prompt("شناسه (ID) میزبان را وارد کنید تا به او متصل شوید:");
-        if (!hostId) return;
-
-        if (peer) peer.destroy();
-
-        peer = new Peer({ config: { 'iceServers': STUN_SERVERS } });
-
-        peer.on('open', (id) => {
-            myIdDisplay.innerText = id;
-            statusText.innerText = "وضعیت: در حال اتصال به میزبان...";
-
-            conn = peer.connect(hostId);
-            setupDataListeners();
-
-            const call = peer.call(hostId, localStream);
-            setupCall(call);
-        });
-
-        peer.on('error', (err) => {
-            alert("خطا در اتصال! بررسی کنید ID میزبان را درست وارد کرده باشید.");
-            console.error(err);
-        });
-    }
-
-    function setupCall(call) {
-        currentCall = call;
-        call.on('stream', (remoteStream) => {
-            document.getElementById('remote-video').srcObject = remoteStream;
-            statusText.innerText = "وضعیت: ارتباط صوتی و تصویری برقرار شد! 🚀";
-        });
-    }
-
-    function setupDataListeners() {
-        conn.on('data', (data) => {
-            if (data.type === 'text') {
-                appendMessage(data.content, 'received');
-            } else if (data.type === 'file') {
-                appendMessage(`📁 فایل دریافت شد: ${data.name}`, 'received');
-                downloadFile(data.blob, data.name);
+        async function getMedia() {
+            if (!localStream) {
+                try {
+                    localStream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24 } }, 
+                        audio: true 
+                    });
+                    document.getElementById('local-video').srcObject = localStream;
+                    localStream.getAudioTracks()[0].enabled = false; // میوت اولیه برای واکی‌تاکی
+                } catch (err) {
+                    alert('دسترسی به دوربین یا میکروفون رد شد!');
+                    console.error(err);
+                }
             }
-        });
-        conn.on('open', () => {
-            appendMessage("اتصال چت برقرار شد!", "received");
-        });
-    }
-
-    sendBtn.onclick = () => {
-        const msg = chatInput.value;
-        if (msg && conn && conn.open) {
-            conn.send({ type: 'text', content: msg });
-            appendMessage(msg, 'sent');
-            chatInput.value = '';
-        } else {
-            alert("ابتدا باید به کسی متصل شوید!");
         }
-    };
 
-    fileInput.onchange = (e) => {
-        const file = e.target.files.files[0] || e.target.files[0];
-        if (file && conn && conn.open) {
+        async function startHost() {
+            const customId = document.getElementById('host-id-input').value.trim();
+            if (!customId) { alert('شناسه را وارد کنید!'); return; }
+
+            await getMedia();
+            updateStatus('در حال راه‌اندازی میزبان...');
+
+            peer = new Peer(customId, peerConfig);
+
+            peer.on('open', (id) => {
+                updateStatus('میزبان آماده است. شناسه: ' + id);
+                document.getElementById('role-selection').classList.add('hidden');
+                document.getElementById('media-interface').classList.remove('hidden');
+            });
+
+            peer.on('call', (call) => {
+                currentCall = call;
+                call.answer(localStream);
+                setupCallEvents(call);
+            });
+
+            peer.on('connection', (conn) => {
+                dataConnection = conn;
+                setupDataConnection();
+            });
+
+            peer.on('error', (err) => { updateStatus('خطا: ' + err.type); });
+        }
+
+        async function startGuest() {
+            const hostId = document.getElementById('guest-id-input').value.trim();
+            if (!hostId) { alert('شناسه میزبان را وارد کنید!'); return; }
+
+            await getMedia();
+            updateStatus('در حال اتصال به میزبان...');
+
+            peer = new Peer(peerConfig);
+
+            peer.on('open', () => {
+                updateStatus('برقراری تماس با ' + hostId + '...');
+                const call = peer.call(hostId, localStream);
+                currentCall = call;
+                setupCallEvents(call);
+
+                // ایجاد کانال داده برای چت و فایل
+                dataConnection = peer.connect(hostId);
+                setupDataConnection();
+                
+                document.getElementById('role-selection').classList.add('hidden');
+                document.getElementById('media-interface').classList.remove('hidden');
+            });
+
+            peer.on('error', (err) => { updateStatus('خطا در اتصال: ' + err.type); });
+        }
+
+        function setupCallEvents(call) {
+            call.on('stream', (remoteStream) => {
+                document.getElementById('remote-video').srcObject = remoteStream;
+                updateStatus('ارتباط صوتی و تصویری برقرار شد!');
+            });
+            call.on('close', () => { updateStatus('تماس قطع شد.'); });
+        }
+
+        function setupDataConnection() {
+            dataConnection.on('data', (data) => {
+                if (data.type === 'chat') {
+                    appendChat('دوستت: ' + data.text, 'remote');
+                } else if (data.type === 'file-meta') {
+                    window.incomingFile = { name: data.name, size: data.size, chunks: [] };
+                    document.getElementById('file-progress').innerText = `در حال دریافت فایل: ${data.name}`;
+                } else if (data.type === 'file-chunk') {
+                    window.incomingFile.chunks[data.index] = data.chunk;
+                    if (window.incomingFile.chunks.length === data.total) {
+                        const blob = new Blob(window.incomingFile.chunks);
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = window.incomingFile.name;
+                        a.textContent = `📥 دانلود فایل دریافت شده: ${window.incomingFile.name}`;
+                        a.style.display = 'block';
+                        a.style.color = '#38bdf8';
+                        a.style.marginTop = '5px';
+                        document.getElementById('chat-display').appendChild(a);
+                        document.getElementById('file-progress').innerText = 'فایل با موفقیت دریافت شد! ✅';
+                    }
+                }
+            });
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text || !dataConnection) return;
+
+            dataConnection.send({ type: 'chat', text: text });
+            appendChat('من: ' + text, 'local');
+            input.value = '';
+        }
+
+        function appendChat(text, sender) {
+            const chatBox = document.getElementById('chat-display');
+            const div = document.createElement('div');
+            div.className = 'chat-msg ' + sender;
+            div.innerText = text;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // سیستم تکه‌تکه کردن و ارسال فایل (Chunking)
+        function sendFile(input) {
+            const file = input.files[0];
+            if (!file || !dataConnection) return;
+
+            const CHUNK_SIZE = 16384; // ۱۶ کیلوبایت برای امنیت بالاتر اتصال
             const reader = new FileReader();
-            reader.onload = () => {
-                conn.send({ type: 'file', name: file.name, blob: reader.result });
-                appendMessage(`📤 ارسال فایل: ${file.name}`, 'sent');
+            let offset = 0;
+            let totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+            let chunkIndex = 0;
+
+            dataConnection.send({ type: 'file-meta', name: file.name, size: file.size });
+            document.getElementById('file-progress').innerText = `در حال ارسال فایل... 0%`;
+
+            reader.onload = function(e) {
+                dataConnection.send({ type: 'file-chunk', chunk: e.target.result, index: chunkIndex, total: totalChunks });
+                chunkIndex++;
+                offset += e.target.result.byteLength;
+                
+                let percent = Math.round((chunkIndex / totalChunks) * 100);
+                document.getElementById('file-progress').innerText = `در حال ارسال فایل... ${percent}%`;
+
+                if (offset < file.size) {
+                    readNextChunk();
+                } else {
+                    document.getElementById('file-progress').innerText = 'فایل با موفقیت ارسال شد! 🚀';
+                }
             };
-            reader.readAsDataURL(file);
+
+            function readNextChunk() {
+                const slice = file.slice(offset, offset + CHUNK_SIZE);
+                reader.readAsArrayBuffer(slice);
+            }
+
+            readNextChunk();
         }
-    };
 
-    function appendMessage(text, type) {
-        const div = document.createElement('div');
-        div.className = `message msg-${type}`;
-        div.innerText = text;
-        chatBox.appendChild(div);
-        chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function downloadFile(dataUrl, name) {
-        const a = document.createElement('a');
-        a.href = dataUrl;
-        a.download = name;
-        a.click();
-    }
-</script>
+        // کنترل میکروفون واکی‌تاکی
+        function startSpeaking() {
+            if (localStream) {
+                localStream.getAudioTracks()[0].enabled = true;
+                document.getElementById('ptt-btn').classList.add('speaking');
+                document.getElementById('ptt-btn').innerText = 'ارسال...';
+            }
+        }
+        function stopSpeaking() {
+            if (localStream) {
+                localStream.getAudioTracks()[0].enabled = false;
+                document.getElementById('ptt-btn').classList.remove('speaking');
+                document.getElementById('ptt-btn').innerText = 'میکروفون';
+            }
+        }
+    </script>
 </body>
 </html>
